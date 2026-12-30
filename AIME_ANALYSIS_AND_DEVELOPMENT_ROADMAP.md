@@ -1,14 +1,16 @@
-# MIND 仓库分析与后续优化路线
+# MIND 仓库原始代码分析（历史参考）
 
-> **文档类型**：代码分析与工程演进计划  
+> **文档类型**：原始代码分析与历史方案记录  
 > **目标仓库**：https://github.com/feiyushaw/MIND  
 > **分析基线**：main，commit 9f2666c26549eb480c68e31cba2597f02bce1d52  
 > **上游项目**：https://github.com/HKUST-Aerial-Robotics/MIND  
-> **参考规划后端**：https://github.com/Claude-Samson/mighty  
-> **目标应用**：自动驾驶多参与者交互规划，重点面向牵引半挂卡车  
-> **状态**：方案文档；本文不代表代码改造已经完成
+> **当前有效开发规格**：[PASSENGER_CAR_INTERACTIVE_PLANNING_DESIGN.md](PASSENGER_CAR_INTERACTIVE_PLANNING_DESIGN.md)  
+> **范围状态**：本文保留早期分析，其中的半挂卡车开发建议已延期，不属于当前分支实施范围  
+> **效力说明**：若本文与 Passenger-Car 详细设计规格存在冲突，以后者为准
 
 ---
+
+> **Scope Update（2026-12-30）**：当前开发仅聚焦乘用车 AIME 交互探索、Path-Time MINCO/L-BFGS 与 Tree-MINCO。本文中的卡车动力学、半挂包络和跨车型计划仅作为历史讨论记录，不应转化为当前开发任务。
 
 ## 1. 执行摘要
 
