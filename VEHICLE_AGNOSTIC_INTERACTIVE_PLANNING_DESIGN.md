@@ -2,8 +2,8 @@
 
 > **文档类型**：架构设计基线 / 详细开发计划  
 > **仓库**：https://github.com/feiyushaw/MIND  
-> **开发分支**：\`feat/vehicle-agnostic-aime-planning\`  
-> **基线提交**：\`3cc4782b0a900591f9bfce0ce496fb3b88712520\`（从 main 创建）  
+> **开发分支**：`feat/vehicle-agnostic-aime-planning`  
+> **基线提交**：`3cc4782b0a900591f9bfce0ce496fb3b88712520`（从 main 创建）  
 > **原始项目**：HKUST-Aerial-Robotics/MIND  
 > **目标平台**：Passenger Car + Articulated Tractor-Semitrailer  
 > **核心方向**：Prediction-agnostic AIME + Vehicle-agnostic planning interfaces + vehicle-specific dynamics/geometry plugins  
@@ -29,7 +29,7 @@
 
 ### 0.2 推荐总体架构
 
-\`\`\`text
+```text
                  Observation / Map / Route
                            |
                    PredictionProvider
@@ -52,7 +52,7 @@
                  Independent Safety Verifier
                            |
              Receding-horizon controller / MRM
-\`\`\`
+```
 
 共享的是算法框架和数据契约，不是所有车辆的状态方程。
 
@@ -180,7 +180,7 @@ MIND 的核心价值在于 AIME 与场景树驱动的 contingency planning：
 
 这是目标结构，不要求在第一笔提交中一次性移动所有旧文件：
 
-\`\`\`text
+```text
 MIND/
 ├── planners/
 │   ├── mind_legacy/              # 原始 MIND 基线，逐步冻结
@@ -232,7 +232,7 @@ MIND/
 └── docs/
     ├── architecture/
     └── development/
-\`\`\`
+```
 
 ---
 
@@ -246,7 +246,7 @@ MIND/
 
 建议请求结构：
 
-\`\`\`python
+```python
 @dataclass
 class PredictionRequest:
     observation: Observation
@@ -255,11 +255,11 @@ class PredictionRequest:
     sample_period_s: float
     coordinate_frame: str
     timestamp: float
-\`\`\`
+```
 
 建议输出结构：
 
-\`\`\`python
+```python
 @dataclass
 class InteractionHypothesis:
     hypothesis_id: str
@@ -271,7 +271,7 @@ class InteractionHypothesis:
     interaction_tags: set[str]
     source_id: str
     confidence_semantics: str
-\`\`\`
+```
 
 必须明确：
 
@@ -290,7 +290,7 @@ PredictionProvider 可以由神经网络、贝叶斯推断、运动学预测器�
 
 概念接口：
 
-\`\`\`python
+```python
 class VehicleModel(Protocol):
     state_spec: StateSpec
     control_spec: ControlSpec
@@ -302,7 +302,7 @@ class VehicleModel(Protocol):
     def constraint_residuals(self, state, control, parameters): ...
     def reachable_tube(self, initial_state, horizon, limits): ...
     def stopping_envelope(self, state, road_condition): ...
-\`\`\`
+```
 
 最低要求：
 
@@ -319,7 +319,7 @@ VehicleModel 不应直接承担全部几何碰撞工作，几何表达单独由 
 
 ### 4.3 VehicleGeometry
 
-\`\`\`python
+```python
 class VehicleGeometry(Protocol):
     body_count: int
 
@@ -327,7 +327,7 @@ class VehicleGeometry(Protocol):
     def swept_envelope(self, trajectory, parameters, tolerance): ...
     def collision_residuals(self, state, obstacle_set, parameters): ...
     def road_boundary_residuals(self, state, drivable_area, parameters): ...
-\`\`\`
+```
 
 - 乘用车：通常为一个刚性车身多边形，可扩展后视镜等附属几何。
 - 半挂卡车：至少分别计算牵引车和挂车多边形，并考虑铰接角、牵引点、内轮差、尾部外摆和扫掠包络。
@@ -338,7 +338,7 @@ class VehicleGeometry(Protocol):
 
 AIME 不应通过读取具体车型名称来判断卡车还是乘用车。建议提供能力快照：
 
-\`\`\`python
+```python
 @dataclass
 class EgoCapabilitySnapshot:
     reachable_tube: ReachableTube
@@ -346,7 +346,7 @@ class EgoCapabilitySnapshot:
     footprint_envelope: FootprintEnvelope
     maneuver_limits: ManeuverLimits
     model_confidence: float
-\`\`\`
+```
 
 BranchEvaluator 使用这些能力信息判断：
 
@@ -360,7 +360,7 @@ BranchEvaluator 使用这些能力信息判断：
 
 节点和边必须分开保存概率语义：
 
-\`\`\`python
+```python
 @dataclass
 class ScenarioEdge:
     parent_id: str
@@ -377,7 +377,7 @@ class ScenarioNode:
     safety_critical: bool
     terminal_reason: Optional[str]
     merge_provenance: list[str]
-\`\`\`
+```
 
 强制不变量：
 
