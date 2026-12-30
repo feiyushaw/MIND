@@ -760,7 +760,7 @@ x=[p_x,p_y,v,\psi,a,\delta]^T
 控制：
 
 \[
-u=[j,\dot{\delta}]^T
+u=[j,\omega_{\delta}]^T
 \]
 
 其中：
@@ -795,7 +795,7 @@ u=[j,\dot{\delta}]^T
 \]
 
 \[
-\dot\delta=\dot{\delta}
+\dot\delta=\omega_{\delta}
 \]
 
 注意最后一项中的控制符号在代码中建议命名为 steering_rate，避免与状态 delta 混淆。
